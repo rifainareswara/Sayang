@@ -1,0 +1,188 @@
+<!-- save as do-you-love-me.html and open in a browser -->
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sayang aku, Do you love me?</title>
+    <style>
+        :root {
+            --bg: #0f1724;
+            --card: #0b1220;
+            --accent: #ff4d6d;
+            --muted: #98a0b3;
+            --text: #f8fafc;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            font-family: system-ui, Segoe UI, Roboto, Helvetica, Arial;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 20% 20%, #111827, #071028 60%);
+            color: var(--text);
+        }
+
+        .card {
+            width: 360px;
+            padding: 28px;
+            border-radius: 16px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            box-shadow: 0 12px 40px rgba(2, 6, 23, 0.6);
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 22px
+        }
+
+        p {
+            margin: 0 0 18px;
+            color: var(--muted)
+        }
+
+        .buttons {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            margin-top: 8px;
+            position: relative;
+            height: 52px;
+        }
+
+        /* wrapper for No button so we can move the whole block */
+        .no-wrap {
+            display: inline-block;
+            transition: transform .22s ease;
+            position: relative;
+        }
+
+        button {
+            appearance: none;
+            border: 0;
+            padding: 12px 18px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+            user-select: none;
+        }
+
+        .yes {
+            background: linear-gradient(90deg, #ff6b88, #ff345e);
+            color: white;
+        }
+
+        /* NO button looks normal, but is not clickable (pointer-events:none).
+     That makes it impossible to click even if JS is off. */
+        .no {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            padding: 12px 22px;
+            pointer-events: none;
+            /* prevent clicking */
+            position: relative;
+        }
+
+        /* small caption under buttons */
+        .hint {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 14px
+        }
+
+        .result {
+            margin-top: 14px;
+            font-weight: 700;
+            font-size: 18px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card" role="dialog" aria-labelledby="q">
+        <h1 id="q">Do you love me?</h1>
+        <p>Choose carefully…</p>
+
+        <div class="buttons" aria-hidden="false">
+            <button class="yes" id="yesBtn" aria-label="Yes, I love you">Yes</button>
+
+            <!-- no-wrap will be moved by JS; the button inside uses pointer-events:none so it can't be clicked -->
+            <div class="no-wrap" id="noWrap" style="transform:translateX(0);">
+                <button class="no" id="noBtn" aria-hidden="true">No</button>
+            </div>
+        </div>
+
+        <div class="hint" id="hint">Try to click "No" if you dare…</div>
+        <div class="result" id="result" aria-live="polite"></div>
+    </div>
+
+    <script>
+        // Make the No wrapper dodge the cursor on mouseenter or when user moves mouse nearby.
+        (function () {
+            const noWrap = document.getElementById('noWrap');
+            const yesBtn = document.getElementById('yesBtn');
+            const result = document.getElementById('result');
+            const hint = document.getElementById('hint');
+            const parent = noWrap.parentElement; // .buttons
+
+            // bounds for movement (keep inside parent)
+            function moveNoRandom() {
+                const pRect = parent.getBoundingClientRect();
+                const wrapRect = noWrap.getBoundingClientRect();
+                const maxX = Math.max(0, pRect.width - wrapRect.width);
+                const maxY = 0; // keep same line (no vertical movement) to be subtle
+                const x = Math.floor(Math.random() * (maxX + 1)) - (maxX / 2);
+                // translateX relative small amount for playful dodge
+                noWrap.style.transform = `translateX(${x}px)`;
+            }
+
+            // Dodge when pointer enters the noWrap area or when mouse moves near it
+            parent.addEventListener('mousemove', (ev) => {
+                const rect = noWrap.getBoundingClientRect();
+                const distX = Math.abs(ev.clientX - (rect.left + rect.width / 2));
+                const distY = Math.abs(ev.clientY - (rect.top + rect.height / 2));
+                const dist = Math.sqrt(distX * distX + distY * distY);
+
+                // if cursor gets within 120px, dodge
+                if (dist < 120) {
+                    moveNoRandom();
+                }
+            });
+
+            // occasional tiny wiggle so it doesn't stay completely still
+            setInterval(() => {
+                if (Math.random() < 0.28) moveNoRandom();
+            }, 1200);
+
+            // Yes button behavior
+            yesBtn.addEventListener('click', () => {
+                result.textContent = "I knew it ❤️";
+                hint.textContent = "😘";
+                // small celebration effect: briefly enlarge the text
+                result.style.transform = 'scale(0.96)';
+                result.style.transition = 'transform .12s ease';
+                setTimeout(() => result.style.transform = 'scale(1.06)', 60);
+                setTimeout(() => result.style.transform = 'scale(1)', 320);
+            });
+
+            // Friendly keyboard fallback: pressing Y will also click Yes
+            document.addEventListener('keydown', (e) => {
+                if (e.key && e.key.toLowerCase() === 'y') yesBtn.click();
+            });
+
+        })();
+    </script>
+</body>
+
+</html>
